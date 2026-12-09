@@ -1,0 +1,16 @@
+/.venv/
+/venv/
+__pycache__/
+*.py[cod]
+/datos/
+/outputs/
+/catboost_info/
+*.xlsx
+*.xls
+*.csv
+*.docx
+*.pdf
+*.ogg
+*.zip
+.env
+.env.*
