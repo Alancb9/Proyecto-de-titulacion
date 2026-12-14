@@ -30,7 +30,8 @@ RUNS = DESKTOP_PROJECT / "Resultados" / "mis_ejecuciones_tesis"
 EMP_INPUT = DESKTOP_PROJECT / "Excel originales" / "Emprendimiento"
 EMP_2024_CORRECTED = DESKTOP_PROJECT / "Excel corregidos" / "Planificación Académica_Extraord_2024_corregida.xlsx"
 NEW_PERIOD_TEMPLATE = ROOT / "plantillas" / "Plantilla_planificacion_nuevo_periodo.xlsx"
-WORKER_PYTHON = os.environ.get("TESIS_PYTHON") or sys.executable
+PROJECT_PYTHON = ROOT / ".venv" / "Scripts" / "python.exe"
+WORKER_PYTHON = str(PROJECT_PYTHON) if PROJECT_PYTHON.is_file() else os.environ.get("TESIS_PYTHON") or sys.executable
 WORKBOOK_TESTS = {"emp_horarios", "emp_curriculo", "emp_seis_materias"}
 PLANNING_TESTS = {*WORKBOOK_TESTS, "emp_nuevo_periodo", "horarios"}
 REVIEW_SECONDS = 10
@@ -379,6 +380,9 @@ class Launcher:
 
 
 if __name__ == "__main__":
+    if Path(sys.executable).absolute() != Path(WORKER_PYTHON).absolute():
+        sys.exit(subprocess.call([WORKER_PYTHON, str(Path(__file__).resolve()), *sys.argv[1:]]))
+
     if len(sys.argv) >= 2 and sys.argv[1] == "--ejecutar":
         if len(sys.argv) not in (4, 5, 8) or sys.argv[2] not in TESTS:
             sys.exit("Uso: --ejecutar prueba carpeta_resultados [entrada [año periodo cupos]]")

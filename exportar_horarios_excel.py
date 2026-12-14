@@ -4,7 +4,8 @@ import csv
 from collections import Counter
 from pathlib import Path
 import re
-import xlsxwriter
+from tempfile import TemporaryDirectory
+
 RESULT_NAME = "Horario_resultante.xlsx"
 
 
@@ -80,8 +81,17 @@ def collect(output):
 
 def export(output):
     data = collect(output)
+    with TemporaryDirectory(dir=output, prefix=".horarios_") as folder:
+        target = Path(folder) / RESULT_NAME
+        write_workbook(target, data)
+        target.replace(output / RESULT_NAME)
+
+
+def write_workbook(path, data):
+    import xlsxwriter
+
     cases = data["cases"]
-    with xlsxwriter.Workbook(output / RESULT_NAME, {"strings_to_formulas": False, "strings_to_urls": False}) as book:
+    with xlsxwriter.Workbook(path, {"strings_to_formulas": False, "strings_to_urls": False}) as book:
         title_format = book.add_format({"font_size": 17, "bold": True, "font_color": "#233B50", "bottom": 1,
                                        "bottom_color": "#AFC8D7"})
         header = book.add_format({"bg_color": "#233B50", "font_color": "#FFFFFF", "bold": True, "align": "center"})
@@ -134,6 +144,8 @@ def export(output):
 
 
 def create_template(path):
+    import xlsxwriter
+
     from planificar_materias_base_EMP import SUBJECTS
 
     path.parent.mkdir(parents=True, exist_ok=True)
